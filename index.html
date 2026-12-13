@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Seeing BU Guidebook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oranienbaum&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600&family=La+Belle+Aurore&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+/* The home page: a full-screen map you can poke at, with the title over it and a little explorer card to flip
+   through the stops; a ticker; the how-to as three soft blobs; the three zones as big cards, each opening its own
+   page; and a strip of film running sideways as you scroll. Shared pieces live in site.css. */
+:root {
+  /* the map, as a quiet line map on the paper */
+  --t-park: #D3DDB2;
+  --t-wood: #C2D29E;
+  --t-wild: #D6DFBD;
+  --t-water: #BBD3E4;
+  --t-road: #CFC3AA;
+  --t-major: #D9B46A;
+  --t-rail: #B3A58C;
+  --t-water-label: #3B6A99;
+}
+
+/* ---------- hero: the map, with the title over it ---------- */
+.hero { position: relative; height: 100svh; min-height: 640px; overflow: hidden; }
+.hero .stage { position: absolute; inset: 0; transform-origin: 68% 45%; will-change: transform; }
+#map {
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+  -webkit-mask-image: radial-gradient(ellipse 62% 78% at 68% 46%, #000 58%, transparent 100%);
+          mask-image: radial-gradient(ellipse 62% 78% at 68% 46%, #000 58%, transparent 100%);
+}
+#map .t-green, #map .t-green2 { fill: var(--t-park); }
+#map .t-wood { fill: var(--t-wood); }
+#map .t-wild { fill: var(--t-wild); }
+#map .t-water { fill: var(--t-water); }
+#map :is(.t-minor, .t-road, .t-major, .t-rail) { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+#map .t-minor { stroke: var(--t-road); stroke-width: .5; opacity: .7; }
+#map .t-road { stroke: var(--t-road); stroke-width: .9; }
+#map .t-major { stroke: var(--t-major); stroke-width: 1.6; }
+#map .t-rail { stroke: var(--t-rail); stroke-width: 1; stroke-dasharray: 3 3; }
+#map .area { font-family: var(--font-body); font-size: 10px; font-weight: 600; letter-spacing: .26em; fill: var(--muted); }
+#map .river { font-family: var(--font-display); font-style: italic; font-size: 16px; fill: var(--t-water-label); }
+#map .home { font-family: system-ui, sans-serif; font-size: 20px; fill: var(--orange-ink); paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
+#map .ring { fill: var(--z); fill-opacity: .05; stroke: var(--z); stroke-width: 1.2; stroke-dasharray: 5 6; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; }
+#map .ringlbl { font-family: var(--font-hand); font-size: 18px; fill: var(--zt); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
+.mk { cursor: pointer; text-decoration: none; }
+.mk:focus { outline: none; }
+.mk .hit { fill: transparent; }
+.mk .halo { fill: var(--lime); opacity: 0; transition: opacity .2s ease; }
+.mk .dot { fill: var(--ink); }
+.mk .ping { fill: none; stroke: var(--orange); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; animation: ping 2.4s ease-out infinite; animation-delay: calc(1.6s + var(--i) * 180ms); }
+#map.touched .mk .ping { display: none; }
+.mk .lbl { font-family: var(--font-cap); font-size: 15px; letter-spacing: .03em; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
+.mk .lbl .ln { font-size: 21px; fill: var(--zt); }
+#map.compact .lbl .nm { display: none; }
+.mk:hover .halo, .mk.hot .halo { opacity: 1; }
+.mk:focus-visible .halo { opacity: 1; fill: none; stroke: var(--focus); stroke-width: 3; }
+.mk.hot .dot { fill: var(--orange-ink); }
+.thumb { opacity: 0; transform: translateY(8px) rotate(var(--r, -2deg)); transform-box: fill-box; transform-origin: center; transition: opacity .2s ease, transform .25s ease; pointer-events: none; }
+.thumb.on { opacity: 1; transform: rotate(var(--r, -2deg)); }
+.thumb .mat { fill: var(--sheet); filter: drop-shadow(0 2px 6px rgba(42, 24, 16, .2)); }
+
+.hero .title {
+  position: absolute; left: var(--gut); top: max(76px, 12svh); z-index: 2; margin: 0; pointer-events: none;
+  font-family: var(--font-cap); font-weight: 400; text-transform: uppercase; letter-spacing: -.01em;
+  font-size: max(64px, min(12.5vw, 19svh, (100svh - 12svh - 360px) / 2.6)); line-height: .84; /* always clears the card below it */
+}
+.title .ln { display: block; overflow: hidden; padding-bottom: .04em; }
+.title .ln > span { display: inline-block; animation: rise 1.1s cubic-bezier(.2, .7, .1, 1) backwards; }
+.title .ln:nth-child(2) > span { animation-delay: .12s; }
+.title .ln:nth-child(3) > span { animation-delay: .24s; }
+.title .the { font-family: var(--font-display); font-style: italic; font-weight: 300; text-transform: none; font-size: .42em; letter-spacing: 0; margin-right: .12em; vertical-align: .62em; }
+.title .hand { font-family: var(--font-hand); text-transform: none; font-size: .26em; letter-spacing: 0; color: var(--orange-ink); display: inline-block; margin-left: .7em; vertical-align: .9em; transform: rotate(-6deg); } /* tucked into the space beside "BU" */
+.hero-wrap { position: absolute; inset: 0; z-index: 2; pointer-events: none; will-change: transform, opacity; }
+.hero .corner { position: absolute; display: flex; align-items: center; gap: 24px; color: var(--ink); }
+.hero .corner.tl { top: max(18px, env(safe-area-inset-top, 0px)); left: var(--gut); }
+.hero .corner.tr { top: max(18px, env(safe-area-inset-top, 0px)); right: var(--gut-r); text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hero .motion { pointer-events: auto; background: color-mix(in srgb, var(--paper) 80%, transparent); }
+.hero .cue { position: absolute; right: var(--gut-r); bottom: 30px; pointer-events: auto; text-decoration: none; display: flex; align-items: center; gap: 12px; min-height: 34px; }
+.hero .cue i { display: block; width: 1px; height: 34px; background: var(--ink); transform-origin: top; animation: drip 2.2s ease-in-out infinite; }
+
+/* the explorer card: says out loud that the map works, and lets you flip through the stops */
+.peek { position: absolute; left: var(--gut); bottom: 28px; width: min(380px, calc(100% - var(--gut) - var(--gut-r))); pointer-events: auto; }
+.peek .hint { position: absolute; left: calc(100% + 22px); top: 4px; width: 200px; display: flex; flex-direction: column; align-items: flex-start; pointer-events: none; }
+.peek .hint span { font-family: var(--font-hand); font-size: 24px; line-height: 1.1; color: var(--orange-ink); transform: rotate(-7deg); background: color-mix(in srgb, var(--paper) 75%, transparent); padding: 2px 6px; border-radius: 8px; }
+.peek .hint svg { order: -1; width: 84px; height: 54px; margin: 0 0 4px 40px; color: var(--orange-ink); overflow: visible; }
+.peek .card {
+  position: relative; background: var(--sheet); border: 1px solid var(--ink); border-radius: 18px; padding: 16px 18px 14px;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.peek .card::before {
+  content: "Interactive map"; position: absolute; top: -13px; left: 16px; padding: 3px 10px; background: var(--lime); border: 1px solid var(--ink); border-radius: 999px;
+  font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+}
+.peek .how { margin: 4px 0 10px; font-size: 14px; line-height: 1.4; }
+.peek .meta { margin: 0; display: flex; gap: 4px 12px; flex-wrap: wrap; color: var(--muted); }
+.peek .meta b { color: var(--zt); font-weight: 600; }
+.peek .name { margin: 2px 0 0; font-family: var(--font-cap); text-transform: uppercase; font-size: 34px; line-height: 1; }
+.peek .skill { margin: 2px 0 0; font-family: var(--font-display); font-style: italic; font-size: 19px; line-height: 1.25; min-height: 1.25em; }
+.peek .ctl { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.peek .arrow, .peek .tour {
+  font: inherit; cursor: pointer; display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 10px;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--ink); border-radius: 999px; font-size: 18px;
+}
+.peek .arrow:hover, .peek .tour:hover { background: var(--lime); }
+.peek .count { font-family: var(--font-cap); font-size: 20px; min-width: 4.2ch; text-align: center; font-variant-numeric: tabular-nums; }
+.peek .btn { margin-left: auto; padding: 10px 18px 9px; }
+.peek .tour { font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; padding: 0 12px; min-height: 32px; border-color: var(--rule); color: var(--muted); }
+.peek .key { display: flex; gap: 6px 16px; flex-wrap: wrap; margin-top: 12px; color: var(--muted); }
+.peek .key b { font-family: var(--font-hand); font-weight: 400; font-size: 16px; letter-spacing: 0; text-transform: none; color: var(--zt); }
+
+/* ---------- intro ---------- */
+.intro { padding: clamp(72px, 11vw, 150px) var(--gut-r) clamp(56px, 8vw, 110px) var(--gut); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 32px 64px; align-items: end; }
+.intro .lede { margin: 0; font-family: var(--font-display); font-weight: 300; font-size: clamp(26px, 3.1vw, 46px); line-height: 1.18; letter-spacing: -.01em; text-wrap: pretty; }
+.intro .lede mark { background: linear-gradient(transparent 60%, var(--lime) 60%); color: inherit; }
+.intro .aside { margin: 0 0 12px; font-family: var(--font-hand); font-size: clamp(24px, 2.4vw, 32px); line-height: 1.25; color: var(--orange-ink); transform: rotate(-4deg); }
+.steps { grid-column: 1 / -1; list-style: none; margin: clamp(40px, 6vw, 80px) 0 0; padding: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px clamp(8px, 3vw, 48px); }
+.steps li {
+  width: clamp(210px, 23vw, 290px); aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  padding: 0 30px; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.3; color: var(--ink);
+  border-radius: 58% 42% 52% 48% / 46% 56% 44% 54%; animation: morph 14s ease-in-out infinite alternate;
+}
+.steps li:nth-child(1) { background: var(--lime); --tilt: -4deg; }
+.steps li:nth-child(2) { background: var(--orange); --tilt: 3deg; margin-top: 56px; animation-delay: -5s; }
+.steps li:nth-child(3) { background: var(--sky); --tilt: -2deg; animation-delay: -9s; }
+.steps .n { font-family: var(--font-cap); font-size: clamp(44px, 4.4vw, 64px); line-height: 1; margin-bottom: 6px; }
+.steps small { display: block; margin-top: 6px; font-family: var(--font-hand); font-size: 1.15em; }
+.steps li:not([data-reveal]), .js .steps li.in { transform: rotate(var(--tilt, 0deg)); }
+.credit { grid-column: 1 / -1; margin: clamp(32px, 5vw, 64px) 0 0; text-align: center; font-size: 14px; color: var(--muted); }
+.credit cite { font-style: italic; }
+
+/* ---------- the three zones, as cards that open their own pages ---------- */
+.zones { padding: clamp(48px, 7vw, 100px) var(--gut-r) clamp(64px, 9vw, 130px) var(--gut); scroll-margin-top: 0; }
+.zones > header { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
+.zones > header h2 { margin: 0; font-family: var(--font-cap); font-weight: 400; text-transform: uppercase; font-size: clamp(56px, 9vw, 148px); line-height: .84; }
+.zones > header p { margin: 0; max-width: 36ch; color: var(--muted); }
+.zones > header p b { font-family: var(--font-hand); font-weight: 400; font-size: 21px; color: var(--orange-ink); }
+.zcards { list-style: none; margin: clamp(40px, 5vw, 72px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 2.4vw, 36px); align-items: start; }
+.zcards li:nth-child(2) { margin-top: clamp(0px, 5vw, 72px); }
+.zcards li:nth-child(3) { margin-top: clamp(0px, 2.5vw, 36px); }
+.zcard {
+  position: relative; display: flex; flex-direction: column; min-height: 100%; padding: 22px 24px 24px; border: 1px solid var(--ink); border-radius: 28px;
+  background: var(--bg); color: var(--fg); box-shadow: 6px 6px 0 var(--ink); transition: transform .35s cubic-bezier(.2, .7, .1, 1), box-shadow .35s ease;
+}
+.zcard.z1 { --bg: var(--lime); --fg: var(--ink); --accent: var(--zt); }
+.zcard.z2 { --bg: var(--sky); --fg: var(--ink); --accent: #1F4F86; }
+.zcard.z3 { --bg: var(--z3); --fg: var(--paper); --accent: var(--lime); }
+.zcard:hover, .zcard:focus-within { transform: translate(-3px, -3px) rotate(-1deg); box-shadow: 10px 10px 0 var(--ink); }
+.zcard:focus-within { outline: 3px solid var(--focus); outline-offset: 4px; }
+.zcard.z3:focus-within { outline-color: var(--focus); }
+.zcard .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.zcard .top .small-caps { font-weight: 600; }
+.zcard .icon { width: 58px; height: 58px; flex: none; }
+.zcard .icon circle { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-dasharray: 3 3; }
+.zcard .icon .band { fill: currentColor; fill-opacity: .9; stroke: none; fill-rule: evenodd; }
+.zcard .icon text { font-family: var(--font-hand); font-size: 16px; fill: var(--bg); }
+.zcard .photos { position: relative; height: 190px; margin: 18px 0 8px; }
+.zcard .photos img {
+  position: absolute; top: 0; left: 50%; width: 58%; aspect-ratio: 4 / 5; object-fit: cover; border: 6px solid var(--sheet);
+  box-shadow: 0 6px 16px rgba(42, 24, 16, .25); transform: translateX(calc(-50% + var(--x) * .45)) rotate(var(--r)); transition: transform .5s cubic-bezier(.2, .7, .1, 1);
+}
+.zcard .photos img:nth-child(1) { --r: -8deg; --x: -42%; height: 100%; width: auto; }
+.zcard .photos img:nth-child(2) { --r: 6deg; --x: 42%; height: 100%; width: auto; }
+.zcard .photos img:nth-child(3) { --r: -1deg; --x: 0%; height: 100%; width: auto; }
+.zcard:hover .photos img, .zcard:focus-within .photos img { transform: translateX(calc(-50% + var(--x))) rotate(calc(var(--r) * 1.4)); }
+.zcard h3 { margin: 10px 0 0; font-family: var(--font-cap); font-weight: 400; text-transform: uppercase; font-size: clamp(40px, 4.2vw, 64px); line-height: .88; }
+.zcard.z3 h3 { color: var(--lime); }
+.zcard h3 a { text-decoration: none; }
+.zcard h3 a:focus-visible { outline: none; }
+.zcard h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; } /* the whole card is the link */
+.zcard .pace { margin: 10px 0 0; font-family: var(--font-hand); font-size: 21px; line-height: 1.25; color: var(--accent); }
+.zcard.z1 .pace { color: #3A5E1C; }
+.zcard .blurb { margin: 10px 0 0; font-size: 15.5px; line-height: 1.45; }
+.zcard .places { margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid color-mix(in srgb, var(--fg) 35%, transparent); font-size: 14px; line-height: 1.5; }
+.zcard .go { margin-top: auto; padding-top: 18px; display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: .04em; }
+.zcard .go i { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--fg); color: var(--bg); font-style: normal; transition: transform .35s cubic-bezier(.2, .7, .1, 1); }
+.zcard:hover .go i, .zcard:focus-within .go i { transform: translateX(6px) rotate(-8deg); }
+
+/* ---------- film strip, pushed sideways by the scroll ---------- */
+.strip { position: relative; background: var(--ink); padding: 34px 0; }
+.strip::before, .strip::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 12px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 14px, var(--paper-2) 14px 30px); opacity: .85;
+}
+.strip::before { top: 11px; } .strip::after { bottom: 11px; }
+.reel-wrap { overflow-x: auto; scrollbar-width: none; }
+.reel-wrap::-webkit-scrollbar { display: none; }
+.still .reel-wrap { scrollbar-width: thin; scrollbar-color: var(--paper-2) var(--ink); }
+@media (prefers-reduced-motion: reduce) { .reel-wrap { scrollbar-width: thin; scrollbar-color: var(--paper-2) var(--ink); } }
+.reel { display: flex; gap: 14px; width: max-content; padding: 4px 14px; margin: 0; list-style: none; }
+.frame { position: relative; display: block; flex: none; width: clamp(220px, 24vw, 340px); aspect-ratio: 4 / 3; overflow: hidden; text-decoration: none; }
+.frame:focus-visible { outline-color: var(--lime); outline-offset: -4px; }
+.frame img { width: 100%; height: 100%; object-fit: cover; filter: sepia(.25) saturate(.9) contrast(1.02); transition: filter .4s ease, transform .6s ease; }
+.frame:hover img, .frame:focus-visible img { filter: none; transform: scale(1.04); }
+.frame span { position: absolute; left: 0; bottom: 0; right: 0; padding: 24px 10px 8px; font-family: var(--font-hand); font-size: 20px; color: #FFF; background: linear-gradient(transparent, rgba(20, 10, 5, .72)); }
+
+@keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+@keyframes pop { from { opacity: 0; transform: translateY(-14px); } }
+@keyframes grow { from { transform: scale(0); } }
+@keyframes fadein { from { opacity: 0; } }
+@keyframes ping { 0% { opacity: .9; transform: scale(.6); } 70%, 100% { opacity: 0; transform: scale(2.6); } }
+.mk { animation: pop .7s cubic-bezier(.2, .7, .1, 1) backwards; animation-delay: calc(.5s + var(--i) * 70ms); }
+#map .ring { animation: grow 1.4s cubic-bezier(.2, .7, .1, 1) .2s backwards; }
+#map .terrain { animation: fadein 1.2s ease backwards; }
+.still .mk .ping, .still .hero .cue i { display: none; }
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 1100px) {
+  .zcards { grid-template-columns: 1fr; max-width: 560px; margin-inline: auto; }
+  .zcards li:nth-child(n) { margin-top: 0; }
+}
+@media (max-width: 900px) {
+  .intro { grid-template-columns: 1fr; }
+  .intro .aside { margin: 0; }
+}
+/* tablets and narrow windows: the title on top, the map under it, the explorer card at the bottom */
+@media (max-width: 999px) {
+  #map {
+    -webkit-mask-image: radial-gradient(ellipse 92% 40% at 50% 52%, #000 62%, transparent 100%);
+            mask-image: radial-gradient(ellipse 92% 40% at 50% 52%, #000 62%, transparent 100%);
+  }
+  .hero { min-height: 720px; }
+  .hero .stage { transform-origin: 50% 52%; }
+  .hero .title { top: max(64px, calc(env(safe-area-inset-top, 0px) + 56px)); transform: none; font-size: min(16vw, 12svh); }
+  .hero .corner.tr { display: none; }
+  .hero .corner.tl { right: var(--gut-r); justify-content: space-between; }
+  .hero .cue { display: none; }
+  .peek { left: var(--gut); right: var(--gut-r); width: auto; bottom: 16px; }
+  .peek .hint { left: 0; right: 0; top: auto; bottom: 100%; margin: 0 0 6px; width: auto; align-items: flex-end; }
+  .peek .hint span { font-size: 17px; white-space: nowrap; transform: rotate(-3deg); }
+  .peek .hint svg { display: none; }
+}
+@media (max-width: 760px) {
+  .peek .name { font-size: 28px; }
+  .peek .how { font-size: 13.5px; }
+  .peek .key { display: none; }
+  .steps li { width: min(68vw, 250px); }
+  .steps li:nth-child(2) { margin-top: -28px; align-self: flex-end; }
+  .steps { flex-direction: column; align-items: center; }
+  .steps li:nth-child(1) { align-self: flex-start; }
+  .steps li:nth-child(3) { margin-top: -28px; }
+  .zcard .photos { height: 160px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip past the map</a>
+
+<header class="hero" id="top">
+  <div class="stage" id="stage"><svg id="map" role="group" aria-labelledby="map-label"><title id="map-label">Interactive map: eleven stops around BU, with rings one and two miles from Marsh Plaza. Each stop links to its lesson.</title></svg></div>
+  <div class="hero-wrap" id="hero-wrap">
+    <div class="corner tl small-caps"><span>Issue 01 · Fall 2026</span><button type="button" class="motion">Pause motion</button></div>
+    <div class="corner tr small-caps" id="coords"></div>
+    <h1 class="title">
+      <span class="ln"><span><span class="the">The</span>Seeing</span></span>
+      <span class="ln"><span>BU<span class="hand"><span class="sr-only">, </span>for new students</span></span></span>
+      <span class="ln"><span>Guidebook</span></span>
+    </h1>
+    <a class="cue small-caps" href="#main"><i></i>Scroll (slowly)</a>
+
+    <section class="peek" id="peek" aria-labelledby="peek-h">
+      <p class="hint" aria-hidden="true"><span>psst… the map works. poke it.</span>
+        <svg viewBox="0 0 84 54" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 52 C 22 34, 44 16, 76 8"/><path d="M64 4 L76 8 L67 17"/></svg></p>
+      <div class="card">
+        <h2 class="sr-only" id="peek-h">Map explorer</h2>
+        <p class="how">Hover or tap a dot to peek at it. Flip through them all with the arrows.</p>
+        <p class="meta small-caps"><span id="pk-n">Lesson 1 of 11</span><b id="pk-z"></b></p>
+        <p class="name" id="pk-name"></p>
+        <p class="skill" id="pk-skill"></p>
+        <div class="ctl">
+          <button type="button" class="arrow" id="pk-prev"><span aria-hidden="true">←</span><span class="sr-only">Previous stop</span></button>
+          <span class="count" id="pk-count" aria-hidden="true"></span>
+          <button type="button" class="arrow" id="pk-next"><span aria-hidden="true">→</span><span class="sr-only">Next stop</span></button>
+          <a class="btn" id="pk-go" href="#">Explore<span class="sr-only" id="pk-go-name"></span> <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="ctl"><button type="button" class="tour" id="pk-tour">Pause tour</button></div>
+        <div class="key small-caps" aria-hidden="true">
+          <span class="z1"><b>— —</b> 1 mile</span><span class="z2"><b>— —</b> 2 miles</span><span>★ Marsh Plaza</span>
+        </div>
+        <p class="sr-only" aria-live="polite" id="pk-live"></p>
+      </div>
+    </section>
+  </div>
+</header>
+
+<div class="ticker" aria-hidden="true"><div class="track" data-ticker="1"></div></div>
+
+<main id="main" tabindex="-1">
+  <section class="intro" aria-labelledby="intro-h">
+    <h2 class="sr-only" id="intro-h">How this works</h2>
+    <p class="lede" data-reveal>New to BU? Good news: you live in a city with <mark>surprisingly good trees.</mark> Here are eleven lessons in actually looking at them, in parks, riverbanks and small squares near campus. Start close and work your way out. Yes, this is a website telling you to look up from your phone. We’re aware.</p>
+    <p class="aside" data-reveal style="--d:.2s">a guide that wants you to close it</p>
+    <ol class="steps">
+      <li data-reveal="pop"><span class="n" aria-hidden="true">1</span>Pick a zone<small>start close, it’s easier</small></li>
+      <li data-reveal="pop" style="--d:.12s"><span class="n" aria-hidden="true">2</span>Press play when you get there<small>headphones optional</small></li>
+      <li data-reveal="pop" style="--d:.24s"><span class="n" aria-hidden="true">3</span>Put your phone away<small>yes, really</small></li>
+    </ol>
+    <p class="credit" data-reveal>Inspired by Annie Dillard's essay “Seeing,” from <cite>Pilgrim at Tinker Creek</cite> (1974). She did it better, with fewer QR codes.</p>
+  </section>
+
+  <section class="zones" id="zones" aria-labelledby="zones-h">
+    <header>
+      <h2 id="zones-h" data-reveal>Pick your<br>zone</h2>
+      <p data-reveal style="--d:.1s">Three zones, by how far you’re willing to go from Marsh Plaza. Each one opens its own page of lessons. <b>(nothing is locked. we just believe in you.)</b></p>
+    </header>
+    <ul class="zcards" id="zcards"></ul>
+  </section>
+
+  <section class="strip" aria-labelledby="strip-h">
+    <h2 class="sr-only" id="strip-h">A photo from each place</h2>
+    <div class="reel-wrap" id="reel-wrap"><ul class="reel" id="reel"></ul></div>
+  </section>
+</main>
+
+<footer class="end"></footer>
+
+<script src="places.js"></script>
+<script src="mapdata.js"></script>
+<script>
+const moving = () => !window.SITE || window.SITE.moving();
+
+// scanned a place's QR code (…#at-esplanade): go straight to its lesson
+const SPACES = window.PLACES;
+const byId = Object.fromEntries(SPACES.map(s => [s.id, s]));
+const at = location.hash.match(/^#at-(.+)$/);
+if (at && byId[at[1]]) location.replace(`places/${at[1]}.html`);
+// an old link to a lesson on this page (…#esplanade): its lesson now lives on its zone's page
+const old = byId[location.hash.slice(1)];
+if (old) location.replace(`zones/${window.ZONES[old.zone].slug}.html#${old.id}`);
+
+// Map units: latitude 42.376 N is y = 0, longitude 71.152 W is x = 0, 10000 units a degree,
+// x scaled by cos(lat) so 1 km is the same length both ways.
+const LAT_MAX = 42.376, LNG_MIN = -71.152, S = 10000, KX = 0.7395;
+const px = ([lat, lng]) => [(lng - LNG_MIN) * S * KX, (LAT_MAX - lat) * S];
+const KM = 0.009 * S; // map units per km
+const MI = KM * 1.609344;
+
+const HOME = window.MARSH_PLAZA;
+const pad = n => String(n).padStart(2, "0");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const dms = (v, pos, neg) => {
+  const a = Math.abs(v), d = Math.floor(a), m = Math.floor((a - d) * 60), s = Math.round(((a - d) * 60 - m) * 60);
+  return `${d}°${pad(m)}′${pad(s)}″${v >= 0 ? pos : neg}`;
+};
+const coords = ([lat, lng]) => `${dms(lat, "N", "S")} ${dms(lng, "E", "W")}`;
+document.getElementById("coords").textContent = `${coords(HOME)} · Marsh Plaza`;
+
+// Where each label sits around its stop, picked by hand so nothing collides:
+// "l", "r", "t" (above) or "b" (below) the dot, or an exact [dx, dy, anchor].
+const LAYOUT = {
+  "bu-beach":        { label: "t" },
+  "com-lawn":        { label: "r" },
+  "amory-park":      { label: [-9, -9, "end"] },
+  "knyvet-square":   { label: [6, 24, "start"] },
+  "back-bay-fens":   { label: "r" },
+  "winthrop-square": { label: "l" },
+  "esplanade":       { label: "t" },
+  "olmsted-park":    { label: "r" },
+  "public-garden":   { label: "r" },
+  "mount-auburn":    { label: "r" },
+  "arboretum":       { label: "l" },
+};
+const TW = 130, TH = 98; // photo size on the map, in screen pixels
+
+// ---- the map: real parks, water and roads from OpenStreetMap (mapdata.js) ----
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+};
+const svg = document.getElementById("map");
+const SHAPES = window.MAP_SHAPES;
+const terrain = el("g", { class: "terrain", "aria-hidden": "true" }, svg);
+["green2", "green", "wild", "wood", "water"].forEach(k => el("path", { class: `t-${k}`, d: SHAPES[k] }, terrain));
+["minor", "road", "major", "rail"].forEach(k => el("path", { class: `t-${k}`, d: SHAPES[k] }, terrain));
+const rings = el("g", { "aria-hidden": "true" }, svg);
+const labels = el("g", { "aria-hidden": "true" }, svg), stops = el("g", {}, svg), photos = el("g", { "aria-hidden": "true" }, svg);
+
+// Things that keep their on-screen size whatever the map's zoom: each sits in a group moved to its point
+// and scaled by 1/zoom whenever the map is fitted (see fit()).
+const pinned = [];
+const pin = (layer, at, cls) => {
+  const g = el("g", cls ? { class: cls } : {}, layer);
+  pinned.push({ g, at });
+  return g;
+};
+
+const [hx, hy] = px(HOME);
+[[2, "2 miles", 52], [1, "1 mile", 235]].forEach(([z, t, deg]) => {
+  el("circle", { class: `ring z${z}`, cx: hx, cy: hy, r: MI * z }, rings);
+  const a = deg * Math.PI / 180;
+  const g = pin(labels, [hx + Math.cos(a) * MI * z, hy + Math.sin(a) * MI * z], `z${z}`);
+  el("text", { class: "ringlbl", x: 6, y: 4 }, g).textContent = t;
+});
+[["CAMBRIDGE", [42.3730, -71.1040]], ["BACK BAY", [42.3480, -71.0780]], ["FENWAY", [42.3370, -71.0955]],
+ ["BROOKLINE", [42.3300, -71.1460]], ["JAMAICA PLAIN", [42.3060, -71.1120]]].forEach(([t, c]) => {
+  el("text", { class: "area", "text-anchor": "middle" }, pin(labels, px(c))).textContent = t;
+});
+el("text", { class: "river", transform: "rotate(-24)" }, pin(labels, px([42.3612, -71.1295]))).textContent = "Charles River";
+el("text", { class: "home", x: -1, y: 22, "text-anchor": "middle" }, pin(labels, [hx, hy])).textContent = "★";
+
+// ---- the stops, and the explorer card that follows whichever one is picked ----
+const P = SPACES.map(s => px(s.at));
+const marks = [], thumbs = [];
+const card = {
+  n: document.getElementById("pk-n"), z: document.getElementById("pk-z"), name: document.getElementById("pk-name"),
+  skill: document.getElementById("pk-skill"), count: document.getElementById("pk-count"), go: document.getElementById("pk-go"),
+  goName: document.getElementById("pk-go-name"), live: document.getElementById("pk-live"),
+};
+let cur = -1;
+function pick(i, { announce = false, photo = true } = {}) {
+  i = (i + SPACES.length) % SPACES.length;
+  if (cur >= 0) { marks[cur].classList.remove("hot"); thumbs[cur]?.classList.remove("on"); }
+  cur = i;
+  const s = SPACES[i];
+  marks[i].classList.add("hot");
+  if (photo) thumbs[i]?.classList.add("on");
+  card.n.textContent = `Lesson ${i + 1} of ${SPACES.length}`;
+  card.z.textContent = window.ZONES[s.zone].name;
+  card.z.parentElement.className = `meta small-caps z${s.zone}`;
+  card.name.textContent = s.name;
+  card.skill.textContent = s.lesson || "";
+  card.count.textContent = `${pad(i + 1)} / ${SPACES.length}`;
+  card.go.href = `places/${s.id}.html`;
+  card.goName.textContent = ` ${s.name}`;
+  if (announce) card.live.textContent = `Lesson ${i + 1} of ${SPACES.length}: ${s.name}, ${window.ZONES[s.zone].name}. ${s.lesson || ""}`;
+}
+
+// the tour: until someone touches the map, it flips through the stops by itself so it's obvious they do something
+const tourBtn = document.getElementById("pk-tour");
+let touring = false, timer = 0;
+const setTour = on => {
+  touring = on;
+  clearInterval(timer);
+  if (on) timer = setInterval(() => pick(cur + 1), 2600);
+  tourBtn.textContent = on ? "Pause tour" : "Play tour";
+};
+const touched = () => {
+  svg.classList.add("touched");
+  if (touring) setTour(false);
+};
+tourBtn.addEventListener("click", () => { svg.classList.add("touched"); setTour(!touring); if (touring) pick(cur + 1); });
+
+// on touch screens the first tap on a stop picks it (and shows its photo); a second tap opens it
+let touch = false;
+addEventListener("pointerdown", e => { touch = e.pointerType === "touch"; }, true);
+
+SPACES.forEach((s, i) => {
+  const href = `places/${s.id}.html`;
+  const g = pin(stops, P[i]);
+  const m = el("a", { class: `mk z${s.zone}`, href, style: `--i:${i}`, "aria-label": `Lesson ${i + 1}: ${s.name}, ${window.ZONES[s.zone].name}` }, g);
+  el("circle", { class: "hit", r: 20 }, m);
+  el("circle", { class: "halo", r: 13 }, m);
+  el("circle", { class: "ping", r: 9 }, m);
+  el("circle", { class: "dot", r: 5 }, m);
+  const lay = LAYOUT[s.id] || { label: "r" };
+  const [dx, dy, anchor] = Array.isArray(lay.label) ? lay.label
+    : { l: [-10, 6, "end"], r: [10, 6, "start"], t: [0, -12, "middle"], b: [0, 24, "middle"] }[lay.label];
+  const t = el("text", { class: "lbl", x: dx, y: dy, "text-anchor": anchor, "aria-hidden": "true" }, m);
+  el("tspan", { class: "ln" }, t).textContent = `(${i + 1})`;
+  el("tspan", { class: "nm" }, t).textContent = ` ${s.name.toUpperCase()}`;
+  marks.push(m);
+
+  if (s.photos[0]) {
+    const tg = pin(photos, P[i]);
+    const thumb = el("g", { class: "thumb", style: `--r:${i % 2 ? 2.5 : -2.5}deg` }, tg);
+    el("rect", { class: "mat", x: -TW / 2 - 5, y: 0, width: TW + 10, height: TH + 10 }, thumb);
+    el("image", { href: s.photos[0].src, x: -TW / 2, y: 5, width: TW, height: TH, preserveAspectRatio: "xMidYMid slice" }, thumb);
+    thumbs[i] = thumb;
+    thumbs[i].at = P[i];
+  }
+  m.addEventListener("mouseenter", () => { touched(); pick(i); });
+  m.addEventListener("focus", () => { touched(); pick(i); });
+  m.addEventListener("click", e => {
+    touched();
+    if (touch && cur !== i) { e.preventDefault(); pick(i, { announce: true }); }
+  });
+});
+document.getElementById("pk-prev").addEventListener("click", () => { touched(); pick(cur - 1, { announce: true }); });
+document.getElementById("pk-next").addEventListener("click", () => { touched(); pick(cur + 1, { announce: true }); });
+// Escape tucks away the photo that popped up over the map
+addEventListener("keydown", e => { if (e.key === "Escape" && cur >= 0) thumbs[cur]?.classList.remove("on"); });
+pick(0, { photo: false });
+
+// Fit the map to the hero: every stop lands in the open part of the screen (right of the title and above the
+// explorer card on wide screens; between them on phones), and the map's edges fade into the paper.
+const bx = P.map(p => p[0]), by = P.map(p => p[1]);
+const box = (l, r) => ({ x0: Math.min(...bx) - l, x1: Math.max(...bx) + r, y0: Math.min(...by) - 40, y1: Math.max(...by) + 40 });
+const peek = document.getElementById("peek"), titleEl = document.querySelector(".hero .title");
+// where the title's letters end (the handwritten note can run over the map)
+const titleRight = () => titleEl.offsetLeft + Math.max(...[...titleEl.querySelectorAll(".ln > span")]
+  .map(n => n.offsetWidth - (n.querySelector(".hand")?.offsetWidth || 0)));
+function fit() {
+  const W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const phone = W < 760, stacked = W < 1000; // stacked: title on top, map in the middle, card at the bottom
+  svg.classList.toggle("compact", phone); // no room for the names on phones, so the stops show just their numbers
+  const BOX = phone ? box(30, 30) : box(110, 190);
+  const R = stacked
+    ? { x0: W * .05, x1: W * .95, y0: titleEl.offsetTop + titleEl.offsetHeight + 12, y1: peek.offsetTop - 46 } // under the title, above the card and its hint
+    : { x0: Math.max(W * .40, titleRight() + 24), x1: W * .97, y0: H * .06, y1: H * .92 };
+  // on narrower desktops the card reaches under the map, so the map stops above it
+  if (!stacked && peek.offsetLeft + peek.offsetWidth > R.x0) R.y1 = Math.min(R.y1, peek.offsetTop - 30);
+  const k = Math.min((R.x1 - R.x0) / (BOX.x1 - BOX.x0), (R.y1 - R.y0) / (BOX.y1 - BOX.y0));
+  const cx = (BOX.x0 + BOX.x1) / 2 - ((R.x0 + R.x1) / 2) / k, cy = (BOX.y0 + BOX.y1) / 2 - ((R.y0 + R.y1) / 2) / k;
+  svg.setAttribute("viewBox", `${cx.toFixed(1)} ${cy.toFixed(1)} ${(W / k).toFixed(1)} ${(H / k).toFixed(1)}`);
+  const u = 1 / k;
+  pinned.forEach(({ g, at }) => g.setAttribute("transform", `translate(${at[0].toFixed(1)} ${at[1].toFixed(1)}) scale(${u.toFixed(4)})`));
+  // a stop's photo sits above it, or below it when that would run off the top of the screen (or into the title, on phones)
+  const ceiling = stacked ? R.y0 - 12 : 10;
+  thumbs.forEach(g => {
+    const sy = (g.at[1] - cy) * k, below = sy - TH - 46 < ceiling;
+    g.querySelector(".mat").setAttribute("y", below ? 26 : -TH - 36);
+    g.querySelector("image").setAttribute("y", below ? 31 : -TH - 31);
+  });
+}
+fit();
+new ResizeObserver(fit).observe(svg);
+document.fonts?.ready.then(fit); // the title's width depends on its font
+
+// ---- the three zone cards ----
+const ringIcon = z => {
+  const r = [0, 9, 18, 27];
+  const ring = n => `M${-n},0a${n},${n} 0 1,0 ${2 * n},0a${n},${n} 0 1,0 ${-2 * n},0`;
+  return `<svg class="icon" viewBox="-29 -29 58 58" aria-hidden="true">
+    ${[1, 2, 3].map(n => `<circle r="${r[n]}"/>`).join("")}
+    <path class="band" d="${ring(r[z])} ${z > 1 ? ring(r[z - 1]) : ""}"/>
+  </svg>`;
+};
+document.getElementById("zcards").innerHTML = Object.entries(window.ZONES).map(([z, Z], k) => {
+  const list = SPACES.filter(s => s.zone === +z);
+  const pics = [...list.map(s => s.photos[0]), ...list.map(s => s.photos[1])].filter(Boolean).slice(0, 3);
+  return `<li data-reveal style="--d:${k * .12}s"><article class="zcard z${z}">
+    <div class="top"><span class="small-caps">${esc(Z.range)} · ${list.length} lessons</span>${ringIcon(+z)}</div>
+    <div class="photos" aria-hidden="true">${pics.map(ph => `<img src="${esc(ph.src)}" alt="" loading="lazy">`).join("")}</div>
+    <h3><a href="zones/${Z.slug}.html">${esc(Z.name)}</a></h3>
+    <p class="pace">${esc(Z.pace)}</p>
+    <p class="blurb">${esc(Z.blurb)}</p>
+    <p class="places"><span class="sr-only">Lessons: </span>${list.map(s => esc(s.name)).join(" · ")}</p>
+    <span class="go" aria-hidden="true"><i>→</i>Enter zone</span>
+  </article></li>`;
+}).join("");
+
+// ---- film strip: one photo from each place ----
+const reel = document.getElementById("reel"), reelWrap = document.getElementById("reel-wrap");
+reel.innerHTML = SPACES.filter(s => s.photos[0]).map(s =>
+  `<li><a class="frame" href="places/${s.id}.html"><img src="${esc(s.photos[0].src)}" alt="" loading="lazy"><span>(${SPACES.indexOf(s) + 1}) ${esc(s.name)}</span></a></li>`).join("");
+
+// ---- scroll-linked motion: the hero drifts away and the film strip slides ----
+const hero = document.getElementById("top"), stage = document.getElementById("stage"), wrap = document.getElementById("hero-wrap");
+const strip = document.querySelector(".strip");
+let lastY = -1;
+function frame() {
+  const y = scrollY, vh = innerHeight;
+  if (moving() && y !== lastY) {
+    const p = Math.min(1, y / hero.offsetHeight);
+    wrap.style.transform = `translateY(${-p * 22}vh)`;
+    wrap.style.opacity = 1 - p * 1.3;
+    stage.style.transform = `scale(${1 + p * .18}) translateY(${p * 6}vh)`;
+    const sr = strip.getBoundingClientRect();
+    if (sr.bottom > 0 && sr.top < vh) reelWrap.scrollLeft = (vh - sr.top) / (vh + sr.height) * (reelWrap.scrollWidth - reelWrap.clientWidth);
+  }
+  lastY = y;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// start the tour once the stops have popped in, and only while the map is on screen
+const startTour = () => { if (moving() && !svg.classList.contains("touched")) { pick(cur, {}); setTour(true); } };
+setTimeout(startTour, 1800);
+new IntersectionObserver(([e]) => { if (!e.isIntersecting && touring) setTour(false); }).observe(hero);
+addEventListener("motionchange", () => {
+  if (!moving()) {
+    setTour(false);
+    wrap.style.transform = stage.style.transform = ""; wrap.style.opacity = "";
+  }
+});
+</script>
+<script src="site.js"></script>
+</body>
+</html>

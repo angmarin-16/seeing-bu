@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Printable Signs · The Seeing BU Guidebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600&family=La+Belle+Aurore&display=swap">
+<style>
+/* One letter-size sign per place, to print and post there. Each sign's QR code opens the guide at that lesson.
+   Sizes are in cqi (a percentage of the sign's width), so a sign looks the same on screen and on paper. */
+:root {
+  --paper: #FFFFFF;
+  --ink: #000000;
+  --muted: #6B6962;
+  --rule: #E2DFD6;
+  --lime: #DDEB9F;
+  --desk: #F1F0EA;
+  --z1: #4E7A2A;
+  --z2: #3F8044;
+  --z3: #1C4A2C;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-hand: "La Belle Aurore", "Bradley Hand", "Segoe Print", cursive;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--desk); color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.5; }
+.z1 { --z: var(--z1); } .z2 { --z: var(--z2); } .z3 { --z: var(--z3); }
+
+.tools { max-width: 8.5in; margin: 0 auto; padding: 32px 16px 8px; }
+.tools h1 { margin: 0; font-family: var(--font-display); font-weight: 300; font-size: 34px; line-height: 1.1; }
+.tools p { margin: 8px 0 0; color: var(--muted); max-width: 60ch; }
+.tools .row { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-top: 16px; }
+.tools a { color: var(--ink); text-underline-offset: 3px; }
+button { font: inherit; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); padding: 8px 14px; border-radius: 2px; }
+button:hover { background: var(--ink); color: var(--paper); }
+:focus-visible { outline: 3px solid #1F5FBF; outline-offset: 3px; }
+
+.sheets { display: grid; gap: 32px; justify-items: center; padding: 24px 16px 64px; }
+.sign-wrap { width: min(100%, 8.5in); }
+.sign {
+  container-type: inline-size; position: relative; width: 100%; aspect-ratio: 8.5 / 11; overflow: hidden;
+  background: var(--paper); box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 8px 24px rgba(0, 0, 0, .08);
+  display: flex; flex-direction: column; padding: 7cqi 8cqi 6cqi;
+}
+.sign .run { display: flex; justify-content: space-between; gap: 2cqi; font-size: 1.6cqi; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.sign .lesson { margin: 6cqi 0 0; font-family: var(--font-hand); font-size: 4.4cqi; line-height: 1; color: var(--z); }
+.sign h2 { margin: 1.5cqi 0 0; font-family: var(--font-display); font-weight: 300; font-size: 10.5cqi; line-height: .95; letter-spacing: -.02em; color: var(--z); }
+.sign .skill { margin: 2cqi 0 0; font-family: var(--font-display); font-weight: 300; font-size: 4.6cqi; line-height: 1.15; }
+.sign .look { margin: 6cqi 0 0; max-width: 30ch; font-family: var(--font-display); font-style: italic; font-size: 4cqi; line-height: 1.35; }
+.sign .look b, .sign .practice b { display: block; font-family: var(--font-hand); font-style: normal; font-weight: 400; color: var(--z); font-size: 3.6cqi; line-height: 1.3; }
+.sign .practice { margin: 4cqi 0 0; max-width: 44ch; font-size: 2.5cqi; line-height: 1.5; }
+.sign .scan { margin-top: auto; display: flex; align-items: flex-end; gap: 5cqi; border-top: .15cqi solid var(--rule); padding-top: 5cqi; }
+.sign .qr { flex: none; width: 34cqi; aspect-ratio: 1; }
+.sign .qr svg { display: block; width: 100%; height: 100%; }
+.sign .steps { margin: 0; padding: 0; list-style: none; font-size: 2.3cqi; line-height: 1.4; }
+.sign .steps li { display: flex; gap: 1.6cqi; margin-top: 1.4cqi; }
+.sign .steps li span { font-family: var(--font-hand); font-size: 3.2cqi; line-height: 1; color: var(--z); min-width: 2.4cqi; }
+.sign .steps .go { margin-top: 3cqi; font-family: var(--font-hand); font-size: 3.6cqi; line-height: 1.25; transform: rotate(-1.5deg); transform-origin: left; }
+.sign .foot { margin-top: 4cqi; font-size: 1.5cqi; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.sign-wrap .one { margin-top: 10px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@page { size: letter; margin: 0; }
+@media print {
+  body { background: var(--paper); }
+  .tools, .sign-wrap .one { display: none; }
+  .sheets { display: block; padding: 0; }
+  .sign-wrap { width: 8.5in; break-after: page; }
+  .sign { box-shadow: none; }
+  body[data-only] .sign-wrap:not(.only) { display: none; }
+}
+</style>
+</head>
+<body>
+<main>
+<header class="tools">
+  <h1>Printable signs</h1>
+  <p>One sign for each place, sized for US Letter paper. Each QR code opens the guide straight to that place's lesson. Scan one with your phone before you print them all.</p>
+  <div class="row">
+    <button type="button" id="print-all">Print all eleven</button>
+    <a href="index.html">← Back to the guide</a>
+  </div>
+</header>
+<div class="sheets" id="sheets"></div>
+</main>
+
+<script src="places.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const all = window.PLACES;
+const sheets = document.getElementById("sheets");
+
+all.forEach((p, i) => {
+  const wrap = document.createElement("section");
+  wrap.className = "sign-wrap";
+  wrap.id = p.id;
+  wrap.innerHTML = `
+    <article class="sign z${p.zone}" aria-label="Sign for ${esc(p.name)}">
+      <div class="run"><span>The Seeing BU Guidebook</span><span>Lesson ${pad(i + 1)} of ${pad(all.length)}</span></div>
+      <p class="lesson">Lesson ${i + 1}</p>
+      <h2>${esc(p.name)}</h2>
+      ${p.lesson ? `<p class="skill">${esc(p.lesson)}</p>` : ""}
+      ${p.look ? `<p class="look"><b>Look for</b> ${esc(p.look)}</p>` : ""}
+      ${p.practice ? `<p class="practice"><b>Practice</b> ${esc(p.practice)}</p>` : ""}
+      <div class="scan">
+        <div class="qr"></div>
+        <ol class="steps">
+          <li><span>1</span>Scan the code</li>
+          <li><span>2</span>Press play</li>
+          <li><span>3</span>Put your phone away (the irony is noted)</li>
+          <li><span>4</span>Saw something? Send us a photo on the same page</li>
+          <li class="go">Something small is waiting here. No, not a coupon.</li>
+        </ol>
+      </div>
+      <p class="foot">A training guide in seeing for new BU students · a website that wants you to leave · after Annie Dillard’s “Seeing”</p>
+    </article>
+    <div class="one"><button type="button">Print this sign<span class="sr-only"> (${esc(p.name)})</span></button></div>`;
+  if (window.qrcode) {
+    const qr = qrcode(0, "M");
+    qr.addData(window.scanUrl(p.id));
+    qr.make();
+    wrap.querySelector(".qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true, alt: `QR code for ${p.name}` });
+  }
+  wrap.querySelector(".one button").addEventListener("click", () => {
+    document.body.dataset.only = p.id;
+    wrap.classList.add("only");
+    print();
+  });
+  sheets.appendChild(wrap);
+});
+
+addEventListener("afterprint", () => {
+  delete document.body.dataset.only;
+  document.querySelectorAll(".sign-wrap.only").forEach(n => n.classList.remove("only"));
+});
+document.getElementById("print-all").addEventListener("click", () => print());
+
+// arriving from a place page's "Print its sign" link (signs.html#olmsted-park)
+const target = document.getElementById(location.hash.slice(1));
+if (target) target.scrollIntoView();
+</script>
+</body>
+</html>
