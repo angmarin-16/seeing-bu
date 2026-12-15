@@ -134,6 +134,7 @@ h1 {
 .listen { max-width: 420px; margin: 0 auto 36px; text-align: left; }
 .listen .what { margin: 2px 0 10px; font-family: var(--font-display); font-style: italic; font-size: 18px; line-height: 1.35; }
 .listen audio { width: 100%; }
+.listen .credit { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: color-mix(in srgb, var(--paper) 72%, transparent); }
 .listen .hint { margin: 8px 0 0; font-size: 12.5px; color: color-mix(in srgb, var(--paper) 60%, transparent); }
 .listen.soon { text-align: center; }
 .listen details { margin-top: 12px; font-size: 14px; }

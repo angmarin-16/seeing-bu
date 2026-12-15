@@ -7,6 +7,7 @@
 //   video:  { src: "media/bu-beach/walk.mp4", poster: "media/bu-beach/walk.jpg", caption: "Walking down to the water", loop: true }   loop: plays silently on repeat (for short clips)
 //   audio:  { src: "media/olmsted-park/listen.mp3", kind: "voice", title: "Angelica reads from Dillard's \"Seeing\"" }
 //           kind is "voice" (a reading), "sound" (recorded at the place) or "music"; null shows "coming soon"
+//           credit: "…" who made it and its licence, shown under the player (needed for CC BY recordings)
 //           add transcript: "…" for anything with words in it (a reading needs one for deaf and hard-of-hearing visitors)
 //   lesson: the way of seeing this place teaches (the places run in order, nearest first, as lessons 1 to 11)
 //   practice: one or two sentences on how to practise it there
@@ -27,7 +28,7 @@ window.PLACES = [
       { src: "media/public-garden/squirrel.jpg", caption: "Making a friend", alt: "A friend bending down toward a squirrel on the lawn, brick buildings behind the bare trees" },
       { src: "media/public-garden/geese.jpg", caption: "Geese on the lawn", alt: "Dozens of Canada geese and ducks grazing on a sunny lawn under tall trees" },
     ],
-    video: null, audio: null, voices: [] },
+    video: null, audio: { src: "media/public-garden/listen.mp3", kind: "sound", title: "Mallards being mallards (recorded in a Minneapolis park, but ducks are ducks)", credit: "Jonathon Jongsma, xeno-canto XC112828, CC BY-SA 3.0, via Wikimedia Commons" }, voices: [] },
   { id: "esplanade", name: "Esplanade", kind: "water", where: "Back Bay riverbank", at: [42.3549, -71.0830],
     note: "Three miles of riverbank park on the Boston side of the Charles, with docks, lagoons and the Hatch Shell.",
     look: "the willows along the lagoons, and how low their branches hang over the water.",
@@ -41,7 +42,7 @@ window.PLACES = [
       { src: "media/esplanade/willows.jpg", caption: "Under the willows", alt: "Sunlit weeping willows with a green lamppost underneath" },
     ],
     video: null,
-    audio: null,
+    audio: { src: "media/esplanade/listen.mp3", kind: "sound", title: "Water against rocks at the shoreline", credit: "Dsw4, “Water on Rocks,” CC BY 3.0, via Wikimedia Commons" },
     voices: [{ text: "The Esplanade is BU's closest companion. Flowing parallel to Bay State Road and with an entrance attached to BU Beach, the Esplanade gives students a reprieve from the hustle of their week while still taking in the city's skyline. Home to runners, sailors, and sunbathers alike, the Esplanade is the perfect green outing for the busy student.", who: "" }] },
   { id: "bu-beach", name: "BU Beach", kind: "water", where: "Charles River Campus", at: [42.3508, -71.1048],
     note: "The sloping lawn behind Marsh Plaza that looks out over Storrow Drive to the Charles.",
@@ -57,7 +58,7 @@ window.PLACES = [
       { src: "media/bu-beach/spring-crowd.jpg", caption: "The whole school came out", alt: "Two friends laughing in an Adirondack chair in front of a big crowd of students spread across the lawn" },
     ],
     video: { src: "media/bu-beach/clip.mp4", poster: "media/bu-beach/clip-poster.jpg", caption: "Snow through the arches", loop: true },
-    audio: null,
+    audio: { src: "media/bu-beach/listen.mp3", kind: "music", title: "Debussy, “Clair de lune,” for the moment the lights come on", credit: "Claude Debussy, performed by Laurens Goedhart (2011), public domain, via Wikimedia Commons" },
     voices: [] },
   { id: "com-lawn", name: "Com Lawn", kind: "park", where: "Charles River Campus · Comm Ave", at: [42.3496, -71.1005],
     note: "A campus lawn off Commonwealth Avenue, with red picnic tables, flower beds and a fountain.",
@@ -70,7 +71,7 @@ window.PLACES = [
       { src: "media/com-lawn/red-tables.jpg", caption: "Red tables, fall leaves", alt: "Red picnic tables on a leaf-strewn lawn in front of a mirrored glass building and a fountain" },
       { src: "media/com-lawn/fountain-in-fall.jpg", caption: "Reading by the fountain", alt: "A student in an Adirondack chair by the stone fountain, under maples turning orange, gold and red, with Comm Ave beyond" },
     ],
-    video: null, audio: null, voices: [] },
+    video: null, audio: { src: "media/com-lawn/listen.mp3", kind: "sound", title: "A stone fountain doing its thing", credit: "aldor, “La Fontaine de la Trinité,” public domain (PDSounds), via Wikimedia Commons" }, voices: [] },
   { id: "amory-park", name: "Amory Park", kind: "square", where: "Brookline", at: [42.3462, -71.1170],
     note: "Brookline green off Amory Street, next to the Hall's Pond Sanctuary.",
     look: "the big willow over the picnic tables, then the boardwalk into Hall's Pond next door.",
@@ -86,7 +87,7 @@ window.PLACES = [
       { src: "media/amory-park/snow-day.jpg", caption: "Snow day", alt: "A group of friends in winter coats standing knee-deep in snow on the field, sledders on the hill behind them" },
       { src: "media/amory-park/summer-dusk.jpg", caption: "Summer, at dusk", alt: "The open lawn at dusk under a pale blue sky, two people walking toward a dark line of trees and willows" },
     ],
-    video: null, audio: null, voices: [] },
+    video: null, audio: { src: "media/amory-park/listen.mp3", kind: "music", title: "Satie, Gymnopédie No. 3. The tempo marking literally says slow", credit: "Erik Satie, performed by Teknopazzo, CC0, via Wikimedia Commons" }, voices: [] },
   { id: "knyvet-square", name: "Knyvet Square", kind: "square", where: "Brookline", at: [42.3418, -71.1122],
     note: "A small neighborhood square in Brookline.",
     look: "the wild turkeys. They’re around more often than you’d think, strutting down the sidewalk like they pay rent here.",
@@ -99,7 +100,7 @@ window.PLACES = [
       { src: "media/knyvet-square/lamplight.jpg", caption: "After dark", alt: "The square at night, a leaf-covered path lit gold by old lampposts under the trees" },
       { src: "media/knyvet-square/turkeys.jpg", caption: "The neighborhood turkeys", alt: "A flock of wild turkeys crossing the sidewalk at an intersection, under red and gold fall trees and a brick building" },
     ],
-    video: null, audio: null, voices: [] },
+    video: null, audio: { src: "media/knyvet-square/listen.mp3", kind: "sound", title: "A wild turkey, mildly offended by a human", credit: "Jonathon Jongsma, xeno-canto XC134744, CC BY-SA 3.0, via Wikimedia Commons" }, voices: [] },
   { id: "winthrop-square", name: "Winthrop Square", kind: "square", where: "Brookline", at: [42.3378, -71.1230],
     note: "A small neighborhood square in Brookline.",
     look: "the big oak in the middle of the lawn. Stand under it and look straight up.",
@@ -113,7 +114,7 @@ window.PLACES = [
       { src: "media/winthrop-square/cherry-blossoms.jpg", caption: "Cherry blossoms, April", alt: "Branches of a cherry tree thick with pink blossoms against a pale sky" },
       { src: "media/winthrop-square/dusk-corner.jpg", caption: "The corner at dusk", alt: "The square's red and orange trees behind an iron fence at dusk, a stop sign and power lines in the foreground" },
     ],
-    video: null, audio: null, voices: [] },
+    video: null, audio: { src: "media/winthrop-square/listen.m4a", kind: "sound", title: "A cardinal singing from a lilac in a quiet neighborhood", credit: "Jonathon Jongsma, xeno-canto XC125284 (excerpt), CC BY-SA 3.0, via Wikimedia Commons" }, voices: [] },
   { id: "olmsted-park", name: "Olmsted Park", kind: "park", where: "Brookline / Jamaica Plain", at: [42.3285, -71.1138],
     note: "Leverett Pond, Ward's Pond and wooded paths along the Muddy River.",
     look: "the surface of Leverett Pond, and whatever breaks it. Fish? Turtle? Mystery?",
@@ -126,7 +127,7 @@ window.PLACES = [
       { src: "media/olmsted-park/spring-by-the-water.jpg", caption: "Spring, down to the water", alt: "A friend in a striped shirt walking across a sunny lawn under tall, newly leafing trees, the pond glinting through the trunks" },
       { src: "media/olmsted-park/footbridge.jpg", caption: "The little footbridge", alt: "A dirt path through thick green woods, a small red wooden footbridge crossing a shallow stream in the foreground" },
     ],
-    video: null, audio: null, voices: [] },
+    video: null, audio: { src: "media/olmsted-park/listen.mp3", kind: "sound", title: "A pond at dusk: frogs, crickets, the occasional plop", credit: "Glaneur de sons, “Nature sounds ambience in a Dordogne pond,” CC BY 3.0, via Wikimedia Commons" }, voices: [] },
   { id: "arboretum", name: "Arnold Arboretum", kind: "park", where: "Jamaica Plain", at: [42.2995, -71.1225],
     note: "Harvard's 281-acre tree museum and the southern end of the Emerald Necklace walk from BU.",
     look: "the old oak on the hill. Sit against it for ten minutes and watch the edge of the meadow.",
@@ -142,7 +143,7 @@ window.PLACES = [
       { src: "media/arboretum/pine-seat.jpg", caption: "A seat in the pines", alt: "A smiling friend in a lilac cardigan sitting on the low, curving trunk of a pine tree, a meadow and woods behind" },
     ],
     video: { src: "media/arboretum/clip.mp4", poster: "media/arboretum/clip-poster.jpg", caption: "A deer at dusk", loop: true },
-    audio: null,
+    audio: { src: "media/arboretum/listen.m4a", kind: "sound", title: "Three minutes of a dawn chorus. Stay for all of it", credit: "Robert EA Harvey, “Dawn Chorus 2020-05-06” (excerpt), CC BY-SA 4.0, via Wikimedia Commons" },
     voices: [] },
   { id: "back-bay-fens", name: "The Fens", kind: "park", where: "Fenway · Riverway", at: [42.3432, -71.0948],
     note: "Reedy marsh park along the Muddy River, with the Victory Gardens, the Kelleher Rose Garden, and bike paths following the river toward Jamaica Pond.",
@@ -156,7 +157,7 @@ window.PLACES = [
       { src: "media/back-bay-fens/fall-across-the-water.jpg", caption: "Fall, across the water", alt: "Orange and gold trees along the river under a clear blue sky, seen past a lamppost and parked cars" },
     ],
     video: { src: "media/back-bay-fens/clip.mp4", poster: "media/back-bay-fens/clip-poster.jpg", caption: "Driving past in the snow", loop: true },
-    audio: null,
+    audio: { src: "media/back-bay-fens/listen.mp3", kind: "sound", title: "Red-winged blackbirds, who own every reed bed in Boston", credit: "Jonathon Jongsma, xeno-canto XC177729, CC BY-SA 4.0, via Wikimedia Commons" },
     voices: [] },
   { id: "mount-auburn", name: "Mount Auburn Cemetery", kind: "park", where: "Cambridge / Watertown", at: [42.3707, -71.1450],
     note: "America's first garden cemetery (1831): 175 acres of hills, ponds and specimen trees, and a favorite spot for spring birding.",
@@ -171,7 +172,7 @@ window.PLACES = [
       { src: "media/mount-auburn/maple-canopy.jpg", caption: "Looking up through the maples", alt: "Red, orange and gold maple leaves backlit against a pale blue sky" },
       { src: "media/mount-auburn/feet-in-the-leaves.jpg", caption: "Three pairs of boots", alt: "Looking down at three friends' boots and jeans on a carpet of red, orange and yellow maple leaves" },
     ],
-    video: null, audio: null, voices: [] },
+    video: null, audio: { src: "media/mount-auburn/listen.mp3", kind: "music", title: "Satie, Gymnopédie No. 1, for waiting on still water", credit: "Erik Satie, performed by Teknopazzo, CC0, via Wikimedia Commons" }, voices: [] },
 ];
 
 // Where the guide lives. The QR codes on the printed signs point here, so if the guide moves, change this and

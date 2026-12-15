@@ -56,6 +56,7 @@
     ? `<div class="listen"><span class="cue">${esc(KINDS[p.audio.kind] || "Listen")}</span>
          ${p.audio.title ? `<p class="what">${esc(p.audio.title)}</p>` : ""}
          <audio controls preload="none" src="${esc(media(p.audio.src))}" aria-label="${esc(p.audio.title || KINDS[p.audio.kind] || "Recording")}"></audio>
+         ${p.audio.credit ? `<p class="credit">${esc(p.audio.credit)}</p>` : ""}
          ${p.audio.transcript ? `<details><summary>Read it instead (transcript)</summary><p>${esc(p.audio.transcript)}</p></details>` : ""}
          <p class="hint">Keeps playing with your screen off. That’s a hint.</p></div>`
     : `<div class="listen soon"><span class="cue">Listen</span><p class="what">There’s supposed to be a recording here. It’s coming. Enjoy the silence, which is sort of the point anyway.</p></div>`;
@@ -102,7 +103,7 @@
 
     <section class="pocket">
       ${listen}
-      <p class="go">${p.audio ? "Press play. Pocket the phone. Go look at the thing." : "That’s it. That’s the whole lesson. Phone away, go find it."}</p>
+      <p class="go">${p.audio ? "Press play, or don’t. Pocket the phone. Go look at the thing." : "That’s it. That’s the whole lesson. Phone away, go find it."}</p>
       <p class="after">The rest of this page will still be here when you get back. Promise.</p>
     </section>
 
